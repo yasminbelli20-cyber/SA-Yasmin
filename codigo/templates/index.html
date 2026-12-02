@@ -79,7 +79,7 @@
     }
 
     button:hover {
-      background-color: #FF0000;
+      background-color: #cc0000;
     }
 
     .carrinho-lista {
@@ -191,7 +191,7 @@
       <p>Role para baixo para escolher seus itens e finalizar o pedido</p>
     </header>
 
-    <!-- 1. CARDÁPIO -->
+    <!-- 1. CARDÁPIO (Vem da tabela 'produtos' do SQLite) -->
     <h2>1. Cardápio</h2>
     <div>
       {% for codigo, item in cardapio.items() %}
@@ -244,11 +244,11 @@
       </button>
     </form>
 
-    <!-- 4. CONFIRMAÇÃO NA MESMA PÁGINA -->
+    <!-- 4. CONFIRMAÇÃO NA MESMA PÁGINA (Salvo nas tabelas 'pedidos' e 'itens_pedido') -->
     {% if pedido_confirmado %}
     <div id="comprovante" class="comprovante">
-      <h3>Pedido confirmado!</h3>
-      <p>Seu lanche sairá para entrega em breve.</p>
+      <h3>Pedido #{{ pedido_confirmado.id }} confirmado!</h3>
+      <p>Seu lanche foi registrado no sistema e sairá para entrega em breve.</p>
       <ul>
         {% for item in pedido_confirmado.itens %}
         <li>{{ item.nome }} - R$ {{ "%.2f"|format(item.preco) }}</li>
