@@ -1,210 +1,236 @@
-
-# Devolutiva formativa — Atividade 02 da SA
+# Devolutiva formativa — B4 da SA
 
 **Estudante:** Yasmin  
 **Turma:** Rio Negrinho — Tarde  
-**UC:** Programação de Aplicativos  
+**Unidade Curricular:** Programação de Aplicativos  
 **Projeto:** Delivery Rápido  
-**Referência da revisão:** 30/11/2026  
-**Commit analisado:** `fc491bd0`
+**Atividade:** Banco de dados e operações CRUD  
+**Referência da revisão:** 02/12/2026  
+**Arquivo analisado:** `codigo/app.py`
 
-## Evolução em relação à avaliação anterior
+## O que você já conseguiu desenvolver
 
-Na avaliação anterior, o projeto apresentava uma estrutura Python com diferentes funcionalidades, mas não possuía os arquivos necessários para demonstrar a interface web.
+Yasmin, na devolutiva realizada em 30/11, uma das principais dificuldades identificadas era que as informações dos pedidos permaneciam apenas durante a execução da aplicação.
 
-Na atualização publicada em 26/11/2026, foi disponibilizada uma nova versão do sistema, contendo uma aplicação Flask integrada a um template HTML.
+Embora existisse uma estrutura relacionada ao banco de dados, ela ainda não estava integrada ao fluxo principal do sistema.
 
-Essa atualização permite identificar um fluxo completo de seleção de produtos, gerenciamento do carrinho e confirmação de pedidos.
+Nesta nova versão, o projeto apresenta uma implementação SQLite que permite recuperar o cardápio e registrar os pedidos realizados.
 
-## Pontos positivos
+Essa alteração representa uma evolução concreta em relação à entrega anterior.
 
-- Desenvolvimento de uma aplicação web utilizando Flask.
-- Integração entre Python e HTML.
-- Utilização de templates Jinja.
-- Apresentação de um cardápio de produtos.
-- Adição e remoção de itens do carrinho.
-- Cálculo automático do subtotal.
-- Aplicação da taxa de entrega.
-- Cálculo do valor total do pedido.
-- Formulário para preenchimento do endereço.
-- Geração de comprovante após a confirmação.
-- Utilização dos métodos GET e POST.
-- Organização visual utilizando CSS.
-- Utilização de estruturas condicionais e de repetição.
-- Validação inicial do carrinho e do endereço de entrega.
+Pontos positivos identificados:
 
-## Correções e oportunidades de melhoria
+- Integração do SQLite ao código Python.
+- Criação do banco `delivery.db`.
+- Desenvolvimento da função `inicializar_banco()`.
+- Criação das tabelas `produtos`, `pedidos` e `itens_pedido`.
+- Inserção automática do cardápio inicial.
+- Verificação da existência de produtos antes da inicialização.
+- Desenvolvimento da função `carregar_cardapio()`.
+- Consulta dos produtos diretamente no banco.
+- Registro dos pedidos confirmados.
+- Utilização de `lastrowid` para associar os itens ao pedido.
+- Utilização de consultas parametrizadas.
+- Confirmação das operações por meio de commit.
 
-### 1. Melhorar a organização do código
+## Comparação com a devolutiva anterior
 
-O arquivo `codigo/app.py` concentra o cardápio, as rotas, os cálculos e o gerenciamento dos pedidos.
+### 1. Integração com o banco de dados — ATENDIDO
 
-Para facilitar a manutenção, procure separar as responsabilidades.
+O cardápio e os pedidos passaram a utilizar o SQLite.
+
+### 2. Persistência dos pedidos — ATENDIDO NO CÓDIGO
+
+A rota `/confirmar` grava o pedido e os itens correspondentes.
+
+Dessa forma, o pedido confirmado não depende exclusivamente das variáveis existentes durante a execução.
+
+### 3. Implementação das operações CRUD — PARCIALMENTE ATENDIDO
+
+Foram identificados comandos INSERT e SELECT.
+
+Entretanto, não foram identificadas operações UPDATE e DELETE para manipular os registros persistidos.
+
+### 4. Separação dos carrinhos por usuário — PENDENTE
+
+A devolutiva anterior havia recomendado revisar as variáveis globais utilizadas no gerenciamento dos pedidos.
+
+A versão atual ainda apresenta:
+
+    carrinho = []
+    pedido_confirmado = None
+
+Essas estruturas precisam ser revisadas.
+
+## O que precisa ser corrigido
+
+### 5. Completar as operações CRUD
+
+O cardápio inicial é inserido automaticamente na tabela `produtos`.
+
+Porém, a aplicação ainda não disponibiliza funcionalidades administrativas para modificar esses registros.
+
+É importante compreender que adicionar ou remover um item do carrinho não representa necessariamente uma operação de banco de dados.
+
+No código atual, a remoção utiliza uma operação sobre a lista:
+
+    carrinho.pop(indice)
+
+Essa ação modifica a lista existente na memória.
+
+Ela não executa um comando DELETE no SQLite.
+
+**Como melhorar:** implementar um gerenciamento simples de produtos.
+
+Exemplo de operações:
+
+#### Cadastro
+
+    INSERT INTO produtos (nome, preco)
+    VALUES (?, ?);
+
+#### Consulta
+
+    SELECT id, nome, preco
+    FROM produtos;
+
+#### Atualização
+
+    UPDATE produtos
+    SET preco = ?
+    WHERE id = ?;
+
+#### Exclusão
+
+    DELETE FROM produtos
+    WHERE id = ?;
+
+Depois de implementar as funções Python, conecte essas operações a formulários ou botões da interface.
+
+### 6. Separar os carrinhos dos usuários
+
+O carrinho permanece armazenado em uma variável global.
+
+Isso significa que diferentes usuários conectados ao mesmo servidor podem compartilhar informações indevidamente.
 
 Exemplo:
 
-    codigo/
-        app.py
-        regras.py
-        db.py
-        templates/
-            index.html
-        static/
-            style.css
-    README.md
+1. Um usuário adiciona um hambúrguer.
+2. Outro usuário adiciona uma pizza.
+3. Os produtos podem ser armazenados na mesma lista.
 
-Cada arquivo deve possuir uma finalidade específica.
+**Como melhorar:** utilizar sessões Flask para organizar os carrinhos individualmente.
 
-Evite manter módulos antigos que não são utilizados pela aplicação atual, sem explicar sua finalidade.
+Cada usuário deverá visualizar apenas os itens adicionados durante sua própria sessão.
 
-### 2. Separar o CSS do HTML
+O pedido confirmado poderá ser recuperado do banco utilizando seu identificador, com as devidas verificações de acesso.
 
-As regras de estilização estão concentradas dentro da tag `<style>` do arquivo `index.html`.
+### 7. Tratar falhas durante a confirmação dos pedidos
 
-O ideal é criar um arquivo `style.css` dentro da pasta `static`.
+A confirmação envolve duas operações relacionadas:
 
-No HTML, utilize:
+- Inserir o pedido na tabela `pedidos`.
+- Inserir os produtos na tabela `itens_pedido`.
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+Caso ocorra uma falha durante a inserção dos itens, o sistema precisa evitar que um pedido incompleto seja registrado.
 
-Essa organização facilita a manutenção e permite reutilizar o mesmo estilo em outras páginas.
+**Como melhorar:** utilizar tratamento de exceções e rollback.
 
-### 3. Melhorar o gerenciamento do carrinho
+Exemplo de estrutura:
 
-Atualmente, o carrinho é armazenado em uma variável global:
+    try:
+        # Inserir o pedido.
+        # Inserir os itens.
+        conexao.commit()
 
-    carrinho = []
+    except sqlite3.Error:
+        conexao.rollback()
 
-O pedido confirmado também é mantido em uma variável global.
+    finally:
+        conexao.close()
 
-Isso significa que, em uma aplicação utilizada simultaneamente por diferentes usuários, os dados podem ser compartilhados indevidamente entre eles.
+Caso a operação falhe, mantenha o carrinho disponível para uma nova tentativa.
 
-Para melhorar:
+Também apresente uma mensagem explicando o motivo da falha.
 
-- Separar os carrinhos por usuário ou sessão.
-- Evitar depender exclusivamente de variáveis globais.
-- Armazenar os pedidos confirmados no banco de dados.
+### 8. Melhorar a inicialização do banco
 
-### 4. Melhorar as mensagens de validação
+A função `inicializar_banco()` é executada dentro da condição:
 
-O sistema verifica se o carrinho está vazio e se o endereço foi preenchido.
+    if __name__ == "__main__":
 
-Entretanto, quando os dados são inválidos, o usuário é redirecionado sem receber uma mensagem explicando o problema.
+Isso funciona quando o arquivo é executado diretamente.
 
-Procure apresentar mensagens como:
+Entretanto, outras formas de inicializar uma aplicação Flask podem não executar automaticamente esse trecho.
 
-- Seu carrinho está vazio.
-- Informe o endereço de entrega.
-- Produto não encontrado.
-- Não foi possível confirmar o pedido.
+Documente o comando correto de execução e garanta que o banco seja inicializado antes das operações.
 
-O usuário precisa compreender por que uma operação não foi realizada.
+O caminho de `delivery.db` também deve ser definido de forma previsível, evitando a criação de diferentes bancos dependendo do diretório utilizado no terminal.
 
-### 5. Integrar o banco de dados
+## Oportunidades de melhoria
 
-A versão atual mantém os dados do carrinho e do pedido em memória.
+### 9. Consultar pedidos já realizados
 
-Embora o repositório contenha um arquivo `db.py`, ele não está integrado ao fluxo da versão atual de `app.py`.
+Atualmente, a confirmação grava o pedido no banco e apresenta as informações ao usuário.
 
-Para a próxima etapa, utilize SQLite para armazenar informações como:
+Uma funcionalidade interessante seria permitir consultar pedidos anteriores.
 
-- Produtos.
-- Clientes.
-- Pedidos.
-- Itens dos pedidos.
+Essa consulta pode recuperar:
 
-Implemente as operações CRUD em pelo menos uma entidade.
+- Identificador.
+- Endereço.
+- Data do pedido.
+- Produtos selecionados.
+- Subtotal.
+- Taxa de entrega.
+- Valor total.
 
-Verifique também os arquivos SQL utilizados pelo módulo `db.py`, pois os scripts `schema.sql` e `seed.sql` referenciados nele não foram encontrados na versão analisada.
+Assim, a persistência implementada poderá ser demonstrada de maneira mais clara pela interface.
 
-Caso esse módulo seja reaproveitado, será necessário disponibilizar os scripts ou modificar a inicialização do banco.
+### 10. Melhorar a organização das funções
 
-### 6. Melhorar a documentação do código
+O arquivo principal ainda concentra rotas, consultas, cálculos e gerenciamento do carrinho.
 
-O código apresenta alguns comentários explicativos, mas ainda pode ser aprimorado.
+Continue utilizando as funções existentes, mas considere separar gradualmente as operações de banco das regras de negócio.
 
-Documente principalmente:
-
-- A finalidade de cada rota.
-- O funcionamento do carrinho.
-- A regra da taxa de entrega.
-- O cálculo do valor total.
-- O processo de confirmação do pedido.
-- A persistência dos registros.
-
-Evite comentários que apenas repetem o comando escrito.
-
-### 7. Atualizar o README
-
-O arquivo `README.md` ainda apresenta as orientações gerais da Situação de Aprendizagem.
-
-É necessário personalizá-lo para o projeto Delivery Rápido.
-
-Inclua:
-
-- Nome e objetivo do projeto.
-- Autor.
-- Tecnologias utilizadas.
-- Requisitos de instalação.
-- Instruções de execução.
-- Funcionalidades disponíveis.
-- Organização das pastas.
-- Limitações atuais.
-
-#### Instalação
-
-    python -m pip install flask
-
-#### Execução
-
-    python codigo/app.py
-
-No Mac:
-
-    python3 codigo/app.py
-
-#### Acesso pelo navegador
-
-    http://127.0.0.1:5000
-
-O README deve permitir que outro desenvolvedor execute o sistema sem auxílio do autor.
+Isso facilitará a manutenção do sistema.
 
 ## Testes recomendados
 
 | Teste | Resultado esperado |
 |---|---|
-| Adicionar um hambúrguer de R$ 28,50 | Total de R$ 36,50 com entrega |
-| Adicionar uma pizza de R$ 45,00 | Atualizar corretamente o carrinho |
-| Adicionar hambúrguer e pizza | Total de R$ 81,50 com entrega |
-| Remover todos os produtos | Carrinho vazio e total zerado |
-| Confirmar pedido sem endereço | Impedir confirmação |
-| Confirmar pedido válido | Exibir comprovante e limpar o carrinho |
-| Reiniciar após integração com SQLite | Preservar os pedidos registrados |
+| Inicializar o banco vazio | As três tabelas são criadas |
+| Reiniciar a aplicação | O cardápio inicial não é duplicado |
+| Adicionar hambúrguer de R$ 28,50 | O produto aparece no carrinho |
+| Adicionar refrigerante de R$ 6,50 | O subtotal passa para R$ 35,00 |
+| Confirmar o pedido com taxa de R$ 8,00 | O valor total é R$ 43,00 |
+| Consultar o SQLite | O pedido e os itens estão registrados |
+| Reiniciar após confirmar | O pedido permanece armazenado |
+| Abrir dois navegadores após implementar sessões | Os carrinhos permanecem separados |
+| Alterar preço de produto | O novo valor é recuperado do banco |
+| Excluir produto de teste | O registro deixa de aparecer no cardápio |
+| Simular falha durante a confirmação | O pedido incompleto não é gravado |
 
-## Checklist para a entrega final
+## Prioridades para a próxima versão
 
-- [ ] Separar o CSS do HTML.
-- [ ] Organizar as regras de negócio.
-- [ ] Melhorar as mensagens de validação.
-- [ ] Revisar o uso de variáveis globais.
-- [ ] Integrar o banco de dados.
-- [ ] Implementar as operações CRUD.
-- [ ] Garantir a persistência das informações.
-- [ ] Melhorar os comentários do código.
+- [ ] Completar as quatro operações CRUD de produtos.
+- [ ] Separar os carrinhos por sessão.
+- [ ] Tratar erros durante a gravação dos pedidos.
+- [ ] Implementar uma consulta de pedidos anteriores.
+- [ ] Padronizar a localização do banco.
 - [ ] Atualizar o README.
-- [ ] Executar e registrar os testes.
-- [ ] Publicar as alterações no GitHub.
+- [ ] Demonstrar os testes na apresentação final.
 
 ## Mensagem final
 
-Yasmin, a nova versão do seu projeto apresenta uma evolução importante em relação à entrega anterior.
+Yasmin, você resolveu uma das principais pendências identificadas na devolutiva anterior: a integração do banco de dados ao fluxo de pedidos.
 
-A interface agora está integrada ao Python e possui funcionalidades coerentes com a proposta de um sistema de delivery.
+O projeto já permite que as informações deixem de existir apenas durante a execução da aplicação e sejam registradas permanentemente.
 
-Para a entrega final, concentre-se na organização do código, na persistência dos pedidos e na documentação.
+Agora, concentre-se em completar as operações de gerenciamento dos produtos e separar corretamente os carrinhos dos usuários.
 
-É importante que você consiga explicar como os formulários HTML enviam informações ao Flask, como o Python processa essas informações e como o banco de dados deverá armazená-las.
+Essas melhorias podem ser implementadas aproveitando a estrutura existente, sem a necessidade de desenvolver novamente toda a interface.
 
-Continue evoluindo o projeto e procure testar cada funcionalidade antes da entrega.
+Na apresentação final, procure demonstrar a diferença entre remover um item de uma lista Python e excluir um registro do SQLite.
 
----
+Essa compreensão é fundamental para consolidar os conhecimentos trabalhados nesta atividade.
